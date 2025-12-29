@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Super Mart Management</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #f4f6f8, #e9edf3);
+    margin: 0;
+    padding: 0;
+}
+
+/* Common card style */
+.box, .billing {
+    background: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    padding: 25px;
+}
+
+/* Login / Signup */
+.box {
+    width: 340px;
+    margin: 90px auto;
+    display: none;
+}
+
+.box h2 {
+    margin-bottom: 15px;
+    color: #2c3e50;
+}
+
+/* Billing */
+.billing {
+    width: 720px;
+    margin: 40px auto;
+    display: none;
+}
+
+/* Inputs */
+input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 15px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #27ae60;
+}
+
+/* Buttons */
+button {
+    padding: 12px;
+    border-radius: 8px;
+    border: none;
+    font-size: 15px;
+    cursor: pointer;
+    margin-top: 8px;
+}
+
+button.primary {
+    background: #27ae60;
+    color: white;
+}
+button.primary:hover { background: #219150; }
+
+button.secondary {
+    background: #34495e;
+    color: white;
+}
+button.secondary:hover { background: #2c3e50; }
+
+button.warn {
+    background: #e74c3c;
+    color: white;
+}
+
+button.info {
+    background: #8e44ad;
+    color: white;
+}
+
+button.print {
+    background: #16a085;
+    color: white;
+}
+
+/* Titles */
+h1 {
+    text-align: center;
+    margin-bottom: 5px;
+}
+#welcomeUser {
+    text-align: center;
+    color: #555;
+    margin-bottom: 20px;
+}
+
+/* Item list */
+#output {
+    margin-top: 15px;
+}
+
+.bill-row {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 10px;
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+}
+
+.bill-header {
+    font-weight: bold;
+    background: #f7f9fc;
+    border-radius: 6px;
+}
+
+/* History */
+#history {
+    margin-top: 20px;
+}
+
+.history-card {
+    background: #f7f9fc;
+    padding: 10px;
+    border-radius: 6px;
+    margin-bottom: 8px;
+    font-size: 14px;
+}
+
+/* Spacing helpers */
+.mt {
+    margin-top: 15px;
+}
+.center {
+    text-align: center;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIGNUP -->
+<div class="box" id="signupBox">
+    <h2>📝 Sign Up</h2>
+    <input id="suUser" placeholder="Username">
+    <input id="suPass" type="password" placeholder="Password">
+    <button onclick="signup()">Create Account</button>
+    <p>Have account? <a href="#" onclick="showLogin()">Login</a></p>
+</div>
+
+<!-- LOGIN -->
+<div class="box" id="loginBox">
+    <h2>🔐 Login</h2>
+    <input id="liUser" placeholder="Username">
+    <input id="liPass" type="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+    <p>No account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+</div>
+
+<!-- BILLING -->
+<div class="billing" id="billingBox">
+    <h1>🛒 Super Mart Billing</h1>
+    <h3 id="welcomeUser"></h3>
+
+    <!-- FORM BILLING -->
+    <input id="pname" placeholder="Product Name">
+    <input id="pprice" type="number" placeholder="Price">
+    <input id="pqty" type="number" placeholder="Quantity">
+    <button onclick="addItem()">Add Item</button>
+
+    <div id="output"></div>
+
+    <button onclick="generateInvoice()">Generate Invoice</button>
+    <button onclick="downloadPDF()" style="background:#34495e">Download Invoice PDF</button>
+    <button onclick="window.print()" style="background:#16a085">Print Bill</button>
+    <button onclick="showHistory()" style="background:#8e44ad">View Last Bills</button>
+    <button onclick="logout()" style="background:#e74c3c">Logout</button>
+
+    <div id="history"></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+/* ---------- AUTH ---------- */
+function showSignup(){ loginBox.style.display="none"; signupBox.style.display="block"; }
+function showLogin(){ signupBox.style.display="none"; loginBox.style.display="block"; }
+
+function signup(){
+    localStorage.setItem("user", suUser.value);
+    localStorage.setItem("pass", suPass.value);
+    alert("Signup successful");
+    showLogin();
+}
+function login(){
+    if(liUser.value===localStorage.getItem("user") &&
+       liPass.value===localStorage.getItem("pass")){
+        showBilling();
+    } else alert("Invalid credentials");
+}
+function logout(){ showLogin(); }
+
+function showBilling(){
+    loginBox.style.display=signupBox.style.display="none";
+    billingBox.style.display="block";
+    welcomeUser.innerText="Welcome, "+localStorage.getItem("user")+" 👋";
+}
+
+/* ---------- BILLING ---------- */
+let cart=[];
+let invoiceNo=Number(localStorage.getItem("invoiceNo"))||1001;
+let lastTotal=0;
+
+function addItem(){
+    let name=pname.value;
+    let price=Number(pprice.value);
+    let qty=Number(pqty.value);
+    if(!name||price<=0||qty<=0){ alert("Invalid input"); return; }
+
+    let total=price*qty;
+    cart.push({name,price,qty,total});
+    output.innerHTML+=`<p>${name} | ₹${price} × ${qty} = ₹${total}</p>`;
+    pname.value=pprice.value=pqty.value="";
+}
+
+function generateInvoice(){
+    if(cart.length === 0){
+        alert("Add items first");
+        return;
+    }
+
+    // compute totals
+    let sub = cart.reduce((s,i)=>s+i.total,0);
+    let gst = +(sub * 0.18).toFixed(2);
+    let grand = +(sub + gst).toFixed(2);
+
+    lastTotal = grand;
+
+    // save bill with current invoice number
+    saveBill(cart, grand);
+
+    // increment invoice number and persist
+    invoiceNo = invoiceNo + 1;
+    localStorage.setItem("invoiceNo", invoiceNo);
+
+    alert("Invoice generated successfully ✔");
+}
+
+function saveBill(items, total){
+    const bills = JSON.parse(localStorage.getItem("bills")) || [];
+    const bill = {
+        user: localStorage.getItem("user") || "Guest",
+        invoiceNo: invoiceNo,
+        date: new Date().toLocaleString(),
+        items: items,
+        total: total
+    };
+    bills.push(bill);
+    localStorage.setItem("bills", JSON.stringify(bills));
+}
+
+/* ---------- HISTORY ---------- */
+function showHistory(){
+    let bills = JSON.parse(localStorage.getItem("bills")) || [];
+    history.innerHTML = "<h3>📚 Last Bills</h3>";
+
+    if(bills.length === 0){
+        history.innerHTML += "<p>No bills found.</p>";
+        return;
+    }
+
+    bills
+      .filter(b => b.user === localStorage.getItem("user"))
+      .slice(-5)
+      .reverse()
+      .forEach((b, i) => {
+        history.innerHTML += `
+        <div style="border:1px solid #ccc;padding:8px;margin:8px">
+            <b>Bill ${i+1}</b><br>
+            Date: ${b.date}<br>
+            Total: ₹${b.total}
+        </div>`;
+      });
+}
+
+/* ---------- PDF ---------- */
+function downloadPDF(){
+    if(cart.length===0){ alert("Generate invoice first"); return; }
+    const { jsPDF }=window.jspdf;
+    const doc=new jsPDF();
+    let y=15;
+
+    doc.setFontSize(18);
+    doc.text("SUPER MART INVOICE",60,y); y+=10;
+    doc.setFontSize(12);
+    doc.text("Invoice No: "+(invoiceNo-1),20,y); y+=7;
+    doc.text("Customer: "+localStorage.getItem("user"),20,y); y+=7;
+    doc.text("Date: "+new Date().toLocaleString(),20,y); y+=10;
+
+    cart.forEach((i,idx)=>{
+        doc.text(`${idx+1}. ${i.name}  ₹${i.price}×${i.qty} = ₹${i.total}`,20,y);
+        y+=7;
+    });
+
+    doc.text("Grand Total: ₹"+lastTotal.toFixed(2),20,y+5);
+    doc.save("Invoice_"+(invoiceNo-1)+".pdf");
+}
+function logout(){
+    cart = [];
+    output.innerHTML = "";
+    history.innerHTML = "";
+    showLogin();
+}
+/* LOAD */
+showLogin();
+</script>
+
+</body>
+</html>
