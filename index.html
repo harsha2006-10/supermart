@@ -2,199 +2,346 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Super Mart Management</title>
+<title>Super Mart Billing</title>
 
 <style>
-* {
-    box-sizing: border-box;
+* { box-sizing: border-box; }
+
+/* ---------- BACKGROUND IMAGES ---------- */
+body.login-bg {
+    background:
+        linear-gradient(rgba(0,0,0,0.55), rgba(0,0,0,0.55)),
+        url("https://images.unsplash.com/photo-1604719312566-8912e9227c6a");
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
+}
+
+body.billing-bg {
+    background:
+        linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45)),
+        url("https://images.unsplash.com/photo-1580910051074-7c27c4f3c6b1");
+    background-size: cover;
+    background-position: center;
+    min-height: 100vh;
 }
 
 body {
-    font-family: "Segoe UI", Arial, sans-serif;
-    background: linear-gradient(135deg, #f4f6f8, #e9edf3);
+    font-family: system-ui, sans-serif;
+    color: #e4e6eb;
     margin: 0;
-    padding: 0;
+    padding: 20px;
+    min-height: 100vh;   /* ✅ IMPORTANT */
 }
 
-/* Common card style */
-.box, .billing {
-    background: #ffffff;
-    border-radius: 12px;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.08);
-    padding: 25px;
-}
 
-/* Login / Signup */
-.box {
-    width: 340px;
-    margin: 90px auto;
+/* ---------- UI ---------- */
+
+
+.card {
+    background: rgba(26, 31, 46, 0.75);
+    padding: 30px;
+    border-radius: 18px;
+    margin-bottom: 20px;
     display: none;
+
+    backdrop-filter: blur(14px);
+    box-shadow:
+        0 0 0 1px rgba(255,255,255,0.08),
+        0 20px 40px rgba(0,0,0,0.6);
+
+    position: relative;
+    overflow: hidden;
 }
 
-.box h2 {
-    margin-bottom: 15px;
-    color: #2c3e50;
+/* Glow border animation */
+.card::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    background: linear-gradient(
+        120deg,
+        transparent,
+        rgba(99,102,241,0.6),
+        rgba(168,85,247,0.6),
+        transparent
+    );
+    opacity: 0.6;
+    animation: glowMove 6s linear infinite;
+    pointer-events: none;
 }
 
-/* Billing */
-.billing {
-    width: 720px;
-    margin: 40px auto;
-    display: none;
+@keyframes glowMove {
+    0% { transform: translateX(-100%); }
+    50% { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+}
+/* Center auth cards perfectly */
+.auth-card {
+    max-width: 400px;
+    margin: 0;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
 }
 
-/* Inputs */
+
+
+.card.active { display: block; }
+
+.auth-card { max-width: 400px; margin: 80px auto; }
+
+h1, h2 { text-align: center; color: #fff; }
+h3 { text-align: center; color: #b0b3b8; font-size: 14px; }
+
 input {
     width: 100%;
     padding: 12px;
     margin: 8px 0;
     border-radius: 8px;
-    border: 1px solid #ccc;
-    font-size: 15px;
+    border: 1px solid #3a3f4b;
+    background: #262d3d;
+    color: #fff;
 }
 
-input:focus {
-    outline: none;
-    border-color: #27ae60;
-}
-
-/* Buttons */
 button {
+    width: 100%;
     padding: 12px;
-    border-radius: 8px;
+    margin-top: 10px;
     border: none;
-    font-size: 15px;
+    border-radius: 8px;
+    font-weight: 600;
     cursor: pointer;
-    margin-top: 8px;
 }
 
-button.primary {
-    background: #27ae60;
-    color: white;
-}
-button.primary:hover { background: #219150; }
+.primary { background: #3b82f6; color: #fff; }
+.warn { background: #ef4444; color: #fff; }
+.info { background: #8b5cf6; color: #fff; }
 
-button.secondary {
-    background: #34495e;
-    color: white;
-}
-button.secondary:hover { background: #2c3e50; }
+a { color: #3b82f6; cursor: pointer; }
 
-button.warn {
-    background: #e74c3c;
-    color: white;
-}
-
-button.info {
-    background: #8e44ad;
-    color: white;
-}
-
-button.print {
-    background: #16a085;
-    color: white;
-}
-
-/* Titles */
-h1 {
-    text-align: center;
-    margin-bottom: 5px;
-}
-#welcomeUser {
-    text-align: center;
-    color: #555;
-    margin-bottom: 20px;
-}
-
-/* Item list */
 #output {
-    margin-top: 15px;
+    background: #262d3d;
+    border-radius: 8px;
+    padding: 12px;
+    margin-top: 20px;
 }
 
-.bill-row {
+.bill-item {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
-    gap: 10px;
-    padding: 10px;
-    border-bottom: 1px solid #eee;
-    font-size: 14px;
+    padding: 8px;
+    border-bottom: 1px solid #3a3f4b;
+    font-size: 13px;
 }
 
 .bill-header {
     font-weight: bold;
-    background: #f7f9fc;
-    border-radius: 6px;
-}
-
-/* History */
-#history {
-    margin-top: 20px;
+    background: #1f2633;
 }
 
 .history-card {
-    background: #f7f9fc;
+    background: #262d3d;
     padding: 10px;
-    border-radius: 6px;
-    margin-bottom: 8px;
-    font-size: 14px;
+    margin-top: 10px;
+    border-left: 3px solid #3b82f6;
 }
 
-/* Spacing helpers */
-.mt {
-    margin-top: 15px;
+/* ---------- PRINT ---------- */
+#printInvoice {
+    display: none;
+    background: white;
+    color: black;
+    max-width: 600px;
+    margin: auto;
+    padding: 20px;
+    font-size: 13px;
 }
-.center {
-    text-align: center;
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+}
+
+th, td {
+    border-bottom: 1px solid #ddd;
+    padding: 6px;
+}
+
+/* Parallax background */
+body.login-bg,
+body.billing-bg {
+    background-attachment: fixed;
+    background-position: center;
+    transition: background-position 0.2s ease-out;
+}
+
+th { background: #f3f4f6; }
+.amount { text-align: right; }
+
+@media print {
+    body > *:not(#printInvoice) { display: none !important; }
+    #printInvoice { display: block !important; }
+}
+/* Page fade-in animation */
+@keyframes pageFade {
+    from {
+        opacity: 0;
+        transform: scale(1.05);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Card animation */
+@keyframes cardEnter {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -40%) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+/* Apply animation */
+body {
+    animation: pageFade 1.5s ease-out forwards;
+}
+
+.auth-card {
+    animation: cardEnter 1.2s ease-out forwards;
+}
+/* Light theme */
+body.light {
+    color: #111827;
+}
+
+body.light .card {
+    background: rgba(255,255,255,0.85);
+    color: #111827;
+}
+
+body.light input {
+    background: #f3f4f6;
+    color: #111827;
+    border-color: #d1d5db;
+}
+
+body.light button.primary {
+    background: #2563eb;
+}
+
+body.light button.info {
+    background: #7c3aed;
+}
+
+body.light button.warn {
+    background: #dc2626;
 }
 </style>
 </head>
 
-<body>
+<body class="login-bg">
+
+<div class="container">
 
 <!-- SIGNUP -->
-<div class="box" id="signupBox">
+<div class="card auth-card active" id="signupBox">
     <h2>📝 Sign Up</h2>
     <input id="suUser" placeholder="Username">
     <input id="suPass" type="password" placeholder="Password">
-    <button onclick="signup()">Create Account</button>
-    <p>Have account? <a href="#" onclick="showLogin()">Login</a></p>
+    <button class="primary" onclick="signup()">Create Account</button>
+    <p style="text-align:center">Have account? <a onclick="showLogin()">Login</a></p>
 </div>
 
 <!-- LOGIN -->
-<div class="box" id="loginBox">
+<div class="card auth-card" id="loginBox">
     <h2>🔐 Login</h2>
     <input id="liUser" placeholder="Username">
-    <input id="liPass" type="password" placeholder="Password">
-    <button onclick="login()">Login</button>
-    <p>No account? <a href="#" onclick="showSignup()">Sign Up</a></p>
+    <input id="liPass" type="password">
+    <button class="primary" onclick="login()">Login</button>
+    <p style="text-align:center">No account? <a onclick="showSignup()">Sign Up</a></p>
 </div>
 
 <!-- BILLING -->
-<div class="billing" id="billingBox">
-    <h1>🛒 Super Mart Billing</h1>
+<div class="card" id="billingBox">
+    <h1>🛒 Super Mart</h1>
     <h3 id="welcomeUser"></h3>
 
-    <!-- FORM BILLING -->
-    <input id="pname" placeholder="Product Name">
+    <input id="pname" placeholder="Product name">
     <input id="pprice" type="number" placeholder="Price">
     <input id="pqty" type="number" placeholder="Quantity">
-    <button onclick="addItem()">Add Item</button>
+
+    <button class="primary" onclick="addItem()">Add Item</button>
 
     <div id="output"></div>
 
-    <button onclick="generateInvoice()">Generate Invoice</button>
-    <button onclick="downloadPDF()" style="background:#34495e">Download Invoice PDF</button>
-    <button onclick="window.print()" style="background:#16a085">Print Bill</button>
-    <button onclick="showHistory()" style="background:#8e44ad">View Last Bills</button>
-    <button onclick="logout()" style="background:#e74c3c">Logout</button>
+    <button class="info" onclick="printBill()">Print Bill</button>
+    <button class="info" onclick="showHistory()">View History</button>
+    <button class="warn" onclick="logout()">Logout</button>
 
     <div id="history"></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</div>
+<button onclick="toggleTheme()"
+style="
+position: fixed;
+top: 20px;
+right: 20px;
+width: auto;
+padding: 10px 14px;
+border-radius: 999px;
+background: rgba(0,0,0,0.4);
+color: white;
+border: 1px solid rgba(255,255,255,0.2);
+backdrop-filter: blur(10px);
+">
+🌙 / ☀️
+</button>
+
+<!-- PRINT RECEIPT -->
+<div id="printInvoice">
+    <h2 style="text-align:center">Super Mart</h2>
+    <p style="text-align:center">Billing Receipt</p>
+
+    <p><b>Customer:</b> <span id="piCustomer"></span></p>
+    <p><b>Date:</b> <span id="piDate"></span></p>
+
+    <table>
+        <thead>
+            <tr>
+                <th>#</th><th>Product</th><th>Price</th><th>Qty</th>
+                <th class="amount">Amount</th>
+            </tr>
+        </thead>
+        <tbody id="piTable"></tbody>
+    </table>
+
+    <table>
+        <tr><td>Subtotal</td><td class="amount" id="piSub"></td></tr>
+        <tr><td>GST (18%)</td><td class="amount" id="piGST"></td></tr>
+        <tr><td><b>Total</b></td><td class="amount"><b id="piTotal"></b></td></tr>
+    </table>
+
+    <p style="text-align:center;margin-top:15px">
+        Thank you for shopping with us 🙏
+    </p>
+</div>
 
 <script>
-/* ---------- AUTH ---------- */
+let cart = [];
+let subTotal = 0, gst = 0, total = 0;
+let invoiceCounter = Number(localStorage.getItem("invoiceCounter")) || 1000;
+
+/* AUTH */
 function showSignup(){ loginBox.style.display="none"; signupBox.style.display="block"; }
 function showLogin(){ signupBox.style.display="none"; loginBox.style.display="block"; }
 
@@ -204,127 +351,138 @@ function signup(){
     alert("Signup successful");
     showLogin();
 }
+
 function login(){
-    if(liUser.value===localStorage.getItem("user") &&
-       liPass.value===localStorage.getItem("pass")){
-        showBilling();
-    } else alert("Invalid credentials");
+    if(liUser.value === localStorage.getItem("user") &&
+       liPass.value === localStorage.getItem("pass")){
+        signupBox.style.display="none";
+        loginBox.style.display="none";
+        billingBox.style.display="block";
+        welcomeUser.innerText = "Welcome, " + localStorage.getItem("user");
+
+        document.body.classList.remove("login-bg");
+        document.body.classList.add("billing-bg");
+    } else alert("Invalid login");
+    billingBox.style.display = "block";
+billingBox.style.opacity = 0;
+billingBox.style.transform = "scale(0.97)";
+
+setTimeout(() => {
+    billingBox.style.opacity = 1;
+    billingBox.style.transform = "scale(1)";
+}, 50);
 }
-function logout(){ showLogin(); }
 
-function showBilling(){
-    loginBox.style.display=signupBox.style.display="none";
-    billingBox.style.display="block";
-    welcomeUser.innerText="Welcome, "+localStorage.getItem("user")+" 👋";
+function logout(){
+    document.body.classList.remove("billing-bg");
+    document.body.classList.add("login-bg");
+    location.reload();
 }
 
-/* ---------- BILLING ---------- */
-let cart=[];
-let invoiceNo=Number(localStorage.getItem("invoiceNo"))||1001;
-let lastTotal=0;
-
+/* BILLING */
 function addItem(){
-    let name=pname.value;
-    let price=Number(pprice.value);
-    let qty=Number(pqty.value);
-    if(!name||price<=0||qty<=0){ alert("Invalid input"); return; }
+    let n=pname.value, p=+pprice.value, q=+pqty.value;
+    if(!n||p<=0||q<=0) return alert("Invalid input");
 
-    let total=price*qty;
-    cart.push({name,price,qty,total});
-    output.innerHTML+=`<p>${name} | ₹${price} × ${qty} = ₹${total}</p>`;
+    cart.push({n,p,q,t:p*q});
+    render();
     pname.value=pprice.value=pqty.value="";
 }
 
-function generateInvoice(){
-    if(cart.length === 0){
-        alert("Add items first");
-        return;
-    }
-
-    // compute totals
-    let sub = cart.reduce((s,i)=>s+i.total,0);
-    let gst = +(sub * 0.18).toFixed(2);
-    let grand = +(sub + gst).toFixed(2);
-
-    lastTotal = grand;
-
-    // save bill with current invoice number
-    saveBill(cart, grand);
-
-    // increment invoice number and persist
-    invoiceNo = invoiceNo + 1;
-    localStorage.setItem("invoiceNo", invoiceNo);
-
-    alert("Invoice generated successfully ✔");
-}
-
-function saveBill(items, total){
-    const bills = JSON.parse(localStorage.getItem("bills")) || [];
-    const bill = {
-        user: localStorage.getItem("user") || "Guest",
-        invoiceNo: invoiceNo,
-        date: new Date().toLocaleString(),
-        items: items,
-        total: total
-    };
-    bills.push(bill);
-    localStorage.setItem("bills", JSON.stringify(bills));
-}
-
-/* ---------- HISTORY ---------- */
-function showHistory(){
-    let bills = JSON.parse(localStorage.getItem("bills")) || [];
-    history.innerHTML = "<h3>📚 Last Bills</h3>";
-
-    if(bills.length === 0){
-        history.innerHTML += "<p>No bills found.</p>";
-        return;
-    }
-
-    bills
-      .filter(b => b.user === localStorage.getItem("user"))
-      .slice(-5)
-      .reverse()
-      .forEach((b, i) => {
-        history.innerHTML += `
-        <div style="border:1px solid #ccc;padding:8px;margin:8px">
-            <b>Bill ${i+1}</b><br>
-            Date: ${b.date}<br>
-            Total: ₹${b.total}
+function render(){
+    output.innerHTML=`
+    <div class="bill-item bill-header">
+        <div>Product</div><div>Price</div><div>Qty</div><div>Total</div>
+    </div>`;
+    subTotal=0;
+    cart.forEach(i=>{
+        subTotal+=i.t;
+        output.innerHTML+=`
+        <div class="bill-item">
+            <div>${i.n}</div><div>₹${i.p}</div>
+            <div>${i.q}</div><div>₹${i.t}</div>
         </div>`;
-      });
-}
-
-/* ---------- PDF ---------- */
-function downloadPDF(){
-    if(cart.length===0){ alert("Generate invoice first"); return; }
-    const { jsPDF }=window.jspdf;
-    const doc=new jsPDF();
-    let y=15;
-
-    doc.setFontSize(18);
-    doc.text("SUPER MART INVOICE",60,y); y+=10;
-    doc.setFontSize(12);
-    doc.text("Invoice No: "+(invoiceNo-1),20,y); y+=7;
-    doc.text("Customer: "+localStorage.getItem("user"),20,y); y+=7;
-    doc.text("Date: "+new Date().toLocaleString(),20,y); y+=10;
-
-    cart.forEach((i,idx)=>{
-        doc.text(`${idx+1}. ${i.name}  ₹${i.price}×${i.qty} = ₹${i.total}`,20,y);
-        y+=7;
     });
+    gst=subTotal*0.18;
+    total=subTotal+gst;
+}
 
-    doc.text("Grand Total: ₹"+lastTotal.toFixed(2),20,y+5);
-    doc.save("Invoice_"+(invoiceNo-1)+".pdf");
+/* PRINT */
+function printBill(){
+    if(cart.length===0) return alert("No items");
+
+    invoiceCounter++;
+    localStorage.setItem("invoiceCounter", invoiceCounter);
+    saveBill(invoiceCounter);
+    buildPrint();
+    window.print();
+    cart=[];
+    output.innerHTML="";
 }
-function logout(){
-    cart = [];
-    output.innerHTML = "";
-    history.innerHTML = "";
-    showLogin();
+
+function saveBill(inv){
+    let bills=JSON.parse(localStorage.getItem("bills"))||[];
+    bills.push({
+        invoiceNo:inv,
+        user:localStorage.getItem("user"),
+        date:new Date().toLocaleString(),
+        total:total
+    });
+    localStorage.setItem("bills",JSON.stringify(bills));
 }
-/* LOAD */
-showLogin();
+
+function buildPrint(){
+    piCustomer.innerText=localStorage.getItem("user");
+    piDate.innerText=new Date().toLocaleString();
+    piTable.innerHTML="";
+    cart.forEach((i,x)=>{
+        piTable.innerHTML+=`
+        <tr>
+            <td>${x+1}</td><td>${i.n}</td>
+            <td>₹${i.p}</td><td>${i.q}</td>
+            <td class="amount">₹${i.t}</td>
+        </tr>`;
+    });
+    piSub.innerText="₹"+subTotal.toFixed(2);
+    piGST.innerText="₹"+gst.toFixed(2);
+    piTotal.innerText="₹"+total.toFixed(2);
+}
+
+/* HISTORY */
+function showHistory(){
+    const bills=JSON.parse(localStorage.getItem("bills"))||[];
+    const historyDiv=document.getElementById("history");
+    historyDiv.innerHTML="<h3>📚 Last Bills</h3>";
+    bills.filter(b=>b.user===localStorage.getItem("user"))
+         .slice(-5).reverse()
+         .forEach(b=>{
+            historyDiv.innerHTML+=`
+            <div class="history-card">
+                <b>Invoice #${b.invoiceNo}</b><br>
+                Date: ${b.date}<br>
+                Total: ₹${b.total}
+            </div>`;
+         });
+}
+/* Background parallax motion */
+document.addEventListener("mousemove", (e) => {
+    const x = (e.clientX / window.innerWidth - 0.5) * 10;
+    const y = (e.clientY / window.innerHeight - 0.5) * 10;
+    document.body.style.backgroundPosition = `${50 - x}% ${50 - y}%`;
+});
+/* Theme toggle */
+function toggleTheme(){
+    document.body.classList.toggle("light");
+    localStorage.setItem(
+        "theme",
+        document.body.classList.contains("light") ? "light" : "dark"
+    );
+}
+
+/* Load theme */
+if(localStorage.getItem("theme") === "light"){
+    document.body.classList.add("light");
+}
 </script>
 
 </body>
